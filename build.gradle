@@ -1,0 +1,29 @@
+plugins {
+    id "com.android.library" version "8.7.3" apply false
+    id "org.jetbrains.kotlin.android" version "2.0.21" apply false
+    id "org.jetbrains.kotlin.plugin.compose" version "2.0.21" apply false
+}
+
+ext.identixiaVersion = file("VERSION").text.trim()
+
+subprojects {
+    group = "com.identixia"
+    version = rootProject.ext.identixiaVersion
+
+    plugins.withId("maven-publish") {
+        publishing {
+            repositories {
+                // ../dist/maven for development; GitHub Packages for releases (IDENTIXIA_MAVEN_USER / IDENTIXIA_MAVEN_TOKEN).
+                maven { name = "local"; url = rootProject.file("../dist/maven").toURI() }
+                maven {
+                    name = "github"
+                    url = uri("https://maven.pkg.github.com/identixia-IDV/identixia-face-android")
+                    credentials {
+                        username = System.getenv("IDENTIXIA_MAVEN_USER")
+                        password = System.getenv("IDENTIXIA_MAVEN_TOKEN")
+                    }
+                }
+            }
+        }
+    }
+}

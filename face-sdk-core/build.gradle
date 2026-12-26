@@ -1,0 +1,19 @@
+// The Identixia Face SDK native core: the JNI class and native libraries, without models.
+// scripts/publish.py places the release AAR at build/face-sdk-core.aar before publishing.
+plugins { id "maven-publish" }
+
+publishing {
+    publications {
+        core(MavenPublication) {
+            artifactId = "face-sdk-core"
+            artifact(layout.buildDirectory.file("face-sdk-core.aar")) { extension = "aar" }
+            pom {
+                packaging = "aar"
+                name = "Identixia Face SDK core"
+                description = "Identixia Face SDK native libraries and JNI bindings for Android."
+                url = "https://identixia.com"
+                licenses { license { name = "Identixia commercial license"; url = "https://identixia.com/license" } }
+            }
+        }
+    }
+}

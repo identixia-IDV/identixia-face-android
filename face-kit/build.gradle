@@ -1,0 +1,44 @@
+plugins {
+    id "com.android.library"
+    id "org.jetbrains.kotlin.android"
+    id "maven-publish"
+}
+
+android {
+    namespace "com.identixia.face.kit"
+    compileSdk 35
+    defaultConfig {
+        minSdk 24
+        consumerProguardFiles "consumer-rules.pro"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+    publishing { singleVariant("release") { withSourcesJar() } }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    api "com.identixia:face-sdk-core:${rootProject.ext.identixiaVersion}"
+    api "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1"
+    testImplementation "junit:junit:4.13.2"
+}
+
+afterEvaluate {
+    publishing {
+        publications {
+            release(MavenPublication) {
+                from components.release
+                artifactId = "face-kit"
+                pom {
+                    name = "Identixia Face Kit"
+                    description = "Engine, configuration, and active liveness session for the Identixia Face SDK on Android."
+                    url = "https://identixia.com"
+                    licenses { license { name = "Identixia commercial license"; url = "https://identixia.com/license" } }
+                }
+            }
+        }
+    }
+}

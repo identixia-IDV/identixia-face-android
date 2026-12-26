@@ -1,0 +1,29 @@
+pluginManagement {
+    def cache = new File(System.getProperty("user.home"), ".gradle/identixia-offline-m2")
+    repositories { if (cache.isDirectory()) maven { url cache.toURI() }; google(); mavenCentral(); gradlePluginPortal() }
+}
+
+def offline = new File(System.getProperty("user.home"), ".gradle/identixia-offline-m2")
+dependencyResolutionManagement {
+    repositories {
+        // face-sdk-core is published here first; face-kit depends on it by version.
+        maven { url file("../dist/maven").toURI() }
+        if (offline.isDirectory()) maven { url offline.toURI() }
+        def githubUser = System.getenv("IDENTIXIA_MAVEN_USER")
+        def githubToken = System.getenv("IDENTIXIA_MAVEN_TOKEN")
+        if (githubUser && githubToken) {
+            maven {
+                url "https://maven.pkg.github.com/identixia-IDV/identixia-face-android"
+                credentials {
+                    username = githubUser
+                    password = githubToken
+                }
+            }
+        }
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "identixia-face-android"
+include(":face-sdk-core", ":face-kit", ":face-ui")
