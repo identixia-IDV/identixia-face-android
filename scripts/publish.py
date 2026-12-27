@@ -15,7 +15,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parents[1]
 STEP = HERE.parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
-RELEASE_AAR = STEP.parent / f"5_release/sdk/identixia-facesdk-{VERSION}/lib/android/identixia-facesdk-android-core.aar"
+_SDK_ROOT = STEP.parent / "5_release/sdk"
+_SDK = _SDK_ROOT / f"identixia-facesdk-{VERSION}"
+if not _SDK.is_dir():
+    _found = sorted(path for path in _SDK_ROOT.glob("identixia-facesdk-*") if path.is_dir())
+    _SDK = _found[0] if len(_found) == 1 else _SDK
+RELEASE_AAR = _SDK / "lib/android/identixia-facesdk-android-core.aar"
 CORE = HERE / "face-sdk-core/build/face-sdk-core.aar"
 
 

@@ -100,9 +100,9 @@ object FaceEngine {
             return buildSet {
                 if (allows("estimateHeadPose")) add(LivenessSignal.POSE)
                 if (isRemote) return@buildSet
-                if (allows("getFaceAttributes") && allowsAttribute("eyesOpen") && model("eye-openness")) add(LivenessSignal.EYES)
-                if (allows("getFaceAttributes") && allowsAttribute("smile") && model("attributes-smile")) add(LivenessSignal.SMILE)
-                if (allows("getFaceLandmarks") && model("landmarks-landmarks")) add(LivenessSignal.MOUTH)
+                if (allows("getFaceAttributes") && allowsAttribute("eyesOpen") && model("eyes/eyes-m1")) add(LivenessSignal.EYES)
+                if (allows("getFaceAttributes") && allowsAttribute("smile") && model("attributes/attributes-m3")) add(LivenessSignal.SMILE)
+                if (allows("getFaceLandmarks") && model("landmarks/landmarks-m1")) add(LivenessSignal.MOUTH)
             }
         }
 
@@ -226,7 +226,7 @@ object FaceEngine {
         if (contexts.isNotEmpty()) return
         try {
             install()
-            if (!File(data, "models/catalog.json").isFile) throw FaceError("The app has no models. Set models.path in config.yaml and rebuild.")
+            if (!File(data, "models/catalog.ixm").isFile) throw FaceError("The app has no models. Set models.path in config.yaml and rebuild.")
             for (pipeline in listOf("mobile.inspect.v1", "mobile.verify.v1", "mobile.pad.v1", "mobile.capture.v1")) {
                 val options = mapOf("pipeline" to pipeline, "modelRoot" to File(data, "models").path, "licenseRef" to File(data, "grant.json").path,
                     "threads" to configuration.threads, "device" to configuration.device)
