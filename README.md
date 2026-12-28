@@ -14,7 +14,7 @@ maven {
 ```
 
 ```groovy
-implementation "com.identixia:face-ui:2.0.1"
+implementation "com.identixia:face-ui:2.0.3"
 ```
 
 `face-ui` brings `com.identixia:face-kit` and `com.identixia:face-sdk-core`.
@@ -24,7 +24,7 @@ implementation "com.identixia:face-ui:2.0.1"
 The Maven packages do not contain models. Download the edition you licensed from Identixia, or from:
 
 ```
-https://downloads.identixia.com/facesdk/2.0.1/models/
+https://downloads.identixia.com/facesdk/2.0.3/models/
 ```
 
 Ship `catalog.ixm` with the model files your type needs, plus `license.txt` and `grant.json`. Point `config.yaml` `models.path` at that folder.

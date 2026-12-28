@@ -4,15 +4,19 @@
 
 The core AAR comes from the SDK release with its bundled models removed: apps bundle the models that
 their config.yaml names. `local` publishes to packages/dist/maven; `github` to GitHub Packages with
-IDENTIXIA_MAVEN_USER and IDENTIXIA_MAVEN_TOKEN.
+IDENTIXIA_MAVEN_USER and IDENTIXIA_MAVEN_TOKEN from packages/credentials.yaml.
 """
 import argparse
 import os
 import subprocess
+import sys
 import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(HERE.parent / "scripts"))
+from credentials import apply as apply_credentials  # noqa: E402
+
 STEP = HERE.parents[1]
 VERSION = (HERE / "VERSION").read_text().strip()
 _SDK_ROOT = STEP.parent / "5_release/sdk"
@@ -52,6 +56,7 @@ def main():
     parser.add_argument("--registry", choices=["local", "github"], default="local")
     parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
+    apply_credentials()
     local = HERE / "local.properties"
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or str(Path.home() / "Library/Android/sdk")
     sdk_path = Path(sdk)
