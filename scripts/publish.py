@@ -10,21 +10,13 @@ import argparse
 import os
 import subprocess
 import sys
-import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE.parent / "scripts"))
 from credentials import apply as apply_credentials  # noqa: E402
+from release import sdk_release, strip_aar  # noqa: E402
 
-STEP = HERE.parents[1]
-VERSION = (HERE / "VERSION").read_text().strip()
-_SDK_ROOT = STEP.parent / "5_release/sdk"
-_SDK = _SDK_ROOT / f"identixia-facesdk-{VERSION}"
-if not _SDK.is_dir():
-    _found = sorted(path for path in _SDK_ROOT.glob("identixia-facesdk-*") if path.is_dir())
-    _SDK = _found[0] if len(_found) == 1 else _SDK
-RELEASE_AAR = _SDK / "lib/android/identixia-facesdk-android-core.aar"
 CORE = HERE / "face-sdk-core/build/face-sdk-core.aar"
 
 
@@ -42,13 +34,9 @@ def gradle():
 
 def strip_core():
     """The release AAR without assets/identixia (models and grant)."""
-    CORE.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(RELEASE_AAR) as source, zipfile.ZipFile(CORE, "w", zipfile.ZIP_DEFLATED) as target:
-        for item in source.infolist():
-            if item.filename.startswith("assets/identixia"):
-                continue
-            target.writestr(item, source.read(item.filename))
-    print(f"core {CORE.stat().st_size / 1e6:.1f} MB (release {RELEASE_AAR.stat().st_size / 1e6:.1f} MB)")
+    release = sdk_release() / "lib/android/identixia-facesdk-android-core.aar"
+    strip_aar(release, CORE)
+    print(f"core {CORE.stat().st_size / 1e6:.1f} MB (release {release.stat().st_size / 1e6:.1f} MB)")
 
 
 def main():
